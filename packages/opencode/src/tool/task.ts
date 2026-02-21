@@ -63,6 +63,9 @@ export const TaskTool = Tool.define("task", async (ctx) => {
 
       const hasTaskPermission = agent.permission.some((rule) => rule.permission === "task")
 
+      const parent = await Session.get(ctx.sessionID)
+      const teamID = parent.teamID
+
       const session = await iife(async () => {
         if (params.task_id) {
           const found = await Session.get(params.task_id).catch(() => {})
@@ -71,6 +74,7 @@ export const TaskTool = Tool.define("task", async (ctx) => {
 
         return await Session.create({
           parentID: ctx.sessionID,
+          teamID,
           title: params.description + ` (@${agent.name} subagent)`,
           permission: [
             {

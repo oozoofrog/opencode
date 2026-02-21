@@ -11,6 +11,14 @@ import { WebFetchTool } from "./webfetch"
 import { WriteTool } from "./write"
 import { InvalidTool } from "./invalid"
 import { SkillTool } from "./skill"
+import {
+  TeamAddMemberTool,
+  TeamCreateTool,
+  TeamMailSendTool,
+  TeamTaskClaimTool,
+  TeamTaskCreateTool,
+  TeamTasksTool,
+} from "./team"
 import type { Agent } from "../agent/agent"
 import { Tool } from "./tool"
 import { Instance } from "../project/instance"
@@ -111,6 +119,12 @@ export namespace ToolRegistry {
       WebFetchTool,
       TodoWriteTool,
       // TodoReadTool,
+      TeamCreateTool,
+      TeamAddMemberTool,
+      TeamTasksTool,
+      TeamTaskCreateTool,
+      TeamTaskClaimTool,
+      TeamMailSendTool,
       WebSearchTool,
       CodeSearchTool,
       SkillTool,

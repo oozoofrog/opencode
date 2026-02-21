@@ -32,12 +32,15 @@ export const TeamAddMemberTool = Tool.define("team_add_member", {
     const ok = await Team.addMember({
       teamID: params.teamID,
       sessionID: params.sessionID,
-      role: params.role,
+      role: params.role ?? "member",
       agent: params.agent,
     })
     return {
       title: "Member added",
       output: JSON.stringify(ok, null, 2),
+      metadata: {
+        ok,
+      },
     }
   },
 })
@@ -70,7 +73,7 @@ export const TeamTaskCreateTool = Tool.define("team_task_create", {
     const created = await Team.createTask({
       teamID: params.teamID,
       content: params.content,
-      priority: params.priority,
+      priority: params.priority ?? "medium",
     })
     return {
       title: "Task created",
@@ -90,7 +93,7 @@ export const TeamTaskClaimTool = Tool.define("team_task_claim", {
     const task = await Team.claimTask({
       taskSessionID: params.taskSessionID,
       claimerSessionID: ctx.sessionID,
-      leaseMs: params.leaseMs,
+      leaseMs: params.leaseMs ?? 5 * 60_000,
     })
     return {
       title: "Task claimed",

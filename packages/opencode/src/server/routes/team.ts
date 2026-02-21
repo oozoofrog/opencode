@@ -134,7 +134,12 @@ export const TeamRoutes = lazy(() =>
       async (c) => {
         const teamID = c.req.valid("param").teamID
         const body = c.req.valid("json")
-        const ok = await Team.addMember({ teamID, sessionID: body.sessionID, role: body.role, agent: body.agent })
+        const ok = await Team.addMember({
+          teamID,
+          sessionID: body.sessionID,
+          role: body.role ?? "member",
+          agent: body.agent,
+        })
         return c.json(ok)
       },
     )
@@ -202,7 +207,11 @@ export const TeamRoutes = lazy(() =>
       async (c) => {
         const teamID = c.req.valid("param").teamID
         const body = c.req.valid("json")
-        const created = await Team.createTask({ teamID, content: body.content, priority: body.priority })
+        const created = await Team.createTask({
+          teamID,
+          content: body.content,
+          priority: body.priority ?? "medium",
+        })
         return c.json(created)
       },
     )
@@ -243,7 +252,7 @@ export const TeamRoutes = lazy(() =>
         const task = await Team.claimTask({
           taskSessionID,
           claimerSessionID: body.claimerSessionID,
-          leaseMs: body.leaseMs,
+          leaseMs: body.leaseMs ?? 5 * 60_000,
         })
         return c.json(task)
       },

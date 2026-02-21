@@ -16,6 +16,7 @@ export const SessionTable = sqliteTable(
       .notNull()
       .references(() => ProjectTable.id, { onDelete: "cascade" }),
     parent_id: text(),
+    team_id: text(),
     slug: text().notNull(),
     directory: text().notNull(),
     title: text().notNull(),

@@ -65,6 +65,7 @@ export namespace Session {
       projectID: row.project_id,
       directory: row.directory,
       parentID: row.parent_id ?? undefined,
+      teamID: row.team_id ?? undefined,
       title: row.title,
       version: row.version,
       summary,
@@ -85,6 +86,7 @@ export namespace Session {
       id: info.id,
       project_id: info.projectID,
       parent_id: info.parentID,
+      team_id: info.teamID,
       slug: info.slug,
       directory: info.directory,
       title: info.title,
@@ -120,6 +122,7 @@ export namespace Session {
       projectID: z.string(),
       directory: z.string(),
       parentID: Identifier.schema("session").optional(),
+      teamID: Identifier.schema("team").optional(),
       summary: z
         .object({
           additions: z.number(),
@@ -213,6 +216,7 @@ export namespace Session {
     z
       .object({
         parentID: Identifier.schema("session").optional(),
+        teamID: Identifier.schema("team").optional(),
         title: z.string().optional(),
         permission: Info.shape.permission,
       })
@@ -220,6 +224,7 @@ export namespace Session {
     async (input) => {
       return createNext({
         parentID: input?.parentID,
+        teamID: input?.teamID,
         directory: Instance.directory,
         title: input?.title,
         permission: input?.permission,
@@ -288,6 +293,7 @@ export namespace Session {
     id?: string
     title?: string
     parentID?: string
+    teamID?: string
     directory: string
     permission?: PermissionNext.Ruleset
   }) {
@@ -298,6 +304,7 @@ export namespace Session {
       projectID: Instance.project.id,
       directory: input.directory,
       parentID: input.parentID,
+      teamID: input.teamID,
       title: input.title ?? createDefaultTitle(!!input.parentID),
       permission: input.permission,
       time: {
@@ -384,6 +391,27 @@ export namespace Session {
         Database.effect(() => Bus.publish(Event.Updated, { info }))
         return info
       })
+    },
+  )
+
+  export const setTeam = fn(
+    z.object({
+      sessionID: Identifier.schema("session"),
+      teamID: Identifier.schema("team").nullable(),
+    }),
+    async (input) => {
+      Database.use((db) => {
+        const row = db
+          .update(SessionTable)
+          .set({ team_id: input.teamID })
+          .where(eq(SessionTable.id, input.sessionID))
+          .returning()
+          .get()
+        if (!row) throw new NotFoundError({ message: `Session not found: ${input.sessionID}` })
+        const info = fromRow(row)
+        Database.effect(() => Bus.publish(Event.Updated, { info }))
+      })
+      return true
     },
   )
 

@@ -142,6 +142,22 @@ import type {
   SessionUpdateErrors,
   SessionUpdateResponses,
   SubtaskPartInput,
+  TeamCreateErrors,
+  TeamCreateResponses,
+  TeamGetErrors,
+  TeamGetResponses,
+  TeamMailSendErrors,
+  TeamMailSendResponses,
+  TeamMemberAddErrors,
+  TeamMemberAddResponses,
+  TeamMembersErrors,
+  TeamMembersResponses,
+  TeamTaskClaimErrors,
+  TeamTaskClaimResponses,
+  TeamTaskCreateErrors,
+  TeamTaskCreateResponses,
+  TeamTasksErrors,
+  TeamTasksResponses,
   TextPartInput,
   ToolIdsErrors,
   ToolIdsResponses,
@@ -1020,6 +1036,7 @@ export class Session2 extends HeyApiClient {
     parameters?: {
       directory?: string
       parentID?: string
+      teamID?: string
       title?: string
       permission?: PermissionRuleset
     },
@@ -1032,6 +1049,7 @@ export class Session2 extends HeyApiClient {
           args: [
             { in: "query", key: "directory" },
             { in: "body", key: "parentID" },
+            { in: "body", key: "teamID" },
             { in: "body", key: "title" },
             { in: "body", key: "permission" },
           ],
@@ -1992,6 +2010,316 @@ export class Permission extends HeyApiClient {
       ...options,
       ...params,
     })
+  }
+}
+
+export class Member extends HeyApiClient {
+  /**
+   * Add member
+   *
+   * Add a session as a team member.
+   */
+  public add<ThrowOnError extends boolean = false>(
+    parameters: {
+      teamID: string
+      directory?: string
+      sessionID?: string
+      role?: string
+      agent?: string
+    },
+    options?: Options<never, ThrowOnError>,
+  ) {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "teamID" },
+            { in: "query", key: "directory" },
+            { in: "body", key: "sessionID" },
+            { in: "body", key: "role" },
+            { in: "body", key: "agent" },
+          ],
+        },
+      ],
+    )
+    return (options?.client ?? this.client).post<TeamMemberAddResponses, TeamMemberAddErrors, ThrowOnError>({
+      url: "/team/{teamID}/members",
+      ...options,
+      ...params,
+      headers: {
+        "Content-Type": "application/json",
+        ...options?.headers,
+        ...params.headers,
+      },
+    })
+  }
+}
+
+export class Task extends HeyApiClient {
+  /**
+   * Create task
+   *
+   * Create a new team task as a child session of the hub.
+   */
+  public create<ThrowOnError extends boolean = false>(
+    parameters: {
+      teamID: string
+      directory?: string
+      content?: string
+      priority?: string
+    },
+    options?: Options<never, ThrowOnError>,
+  ) {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "teamID" },
+            { in: "query", key: "directory" },
+            { in: "body", key: "content" },
+            { in: "body", key: "priority" },
+          ],
+        },
+      ],
+    )
+    return (options?.client ?? this.client).post<TeamTaskCreateResponses, TeamTaskCreateErrors, ThrowOnError>({
+      url: "/team/{teamID}/tasks",
+      ...options,
+      ...params,
+      headers: {
+        "Content-Type": "application/json",
+        ...options?.headers,
+        ...params.headers,
+      },
+    })
+  }
+
+  /**
+   * Claim task
+   *
+   * Claim a team task with a lease.
+   */
+  public claim<ThrowOnError extends boolean = false>(
+    parameters: {
+      taskSessionID: string
+      directory?: string
+      claimerSessionID?: string
+      leaseMs?: number
+    },
+    options?: Options<never, ThrowOnError>,
+  ) {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "taskSessionID" },
+            { in: "query", key: "directory" },
+            { in: "body", key: "claimerSessionID" },
+            { in: "body", key: "leaseMs" },
+          ],
+        },
+      ],
+    )
+    return (options?.client ?? this.client).post<TeamTaskClaimResponses, TeamTaskClaimErrors, ThrowOnError>({
+      url: "/team/task/{taskSessionID}/claim",
+      ...options,
+      ...params,
+      headers: {
+        "Content-Type": "application/json",
+        ...options?.headers,
+        ...params.headers,
+      },
+    })
+  }
+}
+
+export class Mail extends HeyApiClient {
+  /**
+   * Send mail
+   *
+   * Send a mailbox message to a team member or broadcast to all members.
+   */
+  public send<ThrowOnError extends boolean = false>(
+    parameters: {
+      teamID: string
+      directory?: string
+      fromSessionID?: string
+      toSessionID?: string
+      content?: string
+    },
+    options?: Options<never, ThrowOnError>,
+  ) {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "teamID" },
+            { in: "query", key: "directory" },
+            { in: "body", key: "fromSessionID" },
+            { in: "body", key: "toSessionID" },
+            { in: "body", key: "content" },
+          ],
+        },
+      ],
+    )
+    return (options?.client ?? this.client).post<TeamMailSendResponses, TeamMailSendErrors, ThrowOnError>({
+      url: "/team/{teamID}/mail",
+      ...options,
+      ...params,
+      headers: {
+        "Content-Type": "application/json",
+        ...options?.headers,
+        ...params.headers,
+      },
+    })
+  }
+}
+
+export class Team extends HeyApiClient {
+  /**
+   * Create team
+   *
+   * Create a new agent team anchored to a hub session.
+   */
+  public create<ThrowOnError extends boolean = false>(
+    parameters?: {
+      directory?: string
+      hubSessionID?: string
+      name?: string
+    },
+    options?: Options<never, ThrowOnError>,
+  ) {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "query", key: "directory" },
+            { in: "body", key: "hubSessionID" },
+            { in: "body", key: "name" },
+          ],
+        },
+      ],
+    )
+    return (options?.client ?? this.client).post<TeamCreateResponses, TeamCreateErrors, ThrowOnError>({
+      url: "/team",
+      ...options,
+      ...params,
+      headers: {
+        "Content-Type": "application/json",
+        ...options?.headers,
+        ...params.headers,
+      },
+    })
+  }
+
+  /**
+   * Get team
+   *
+   * Get an agent team by ID.
+   */
+  public get<ThrowOnError extends boolean = false>(
+    parameters: {
+      teamID: string
+      directory?: string
+    },
+    options?: Options<never, ThrowOnError>,
+  ) {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "teamID" },
+            { in: "query", key: "directory" },
+          ],
+        },
+      ],
+    )
+    return (options?.client ?? this.client).get<TeamGetResponses, TeamGetErrors, ThrowOnError>({
+      url: "/team/{teamID}",
+      ...options,
+      ...params,
+    })
+  }
+
+  /**
+   * List members
+   *
+   * List team members.
+   */
+  public members<ThrowOnError extends boolean = false>(
+    parameters: {
+      teamID: string
+      directory?: string
+    },
+    options?: Options<never, ThrowOnError>,
+  ) {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "teamID" },
+            { in: "query", key: "directory" },
+          ],
+        },
+      ],
+    )
+    return (options?.client ?? this.client).get<TeamMembersResponses, TeamMembersErrors, ThrowOnError>({
+      url: "/team/{teamID}/members",
+      ...options,
+      ...params,
+    })
+  }
+
+  /**
+   * List tasks
+   *
+   * List team tasks metadata.
+   */
+  public tasks<ThrowOnError extends boolean = false>(
+    parameters: {
+      teamID: string
+      directory?: string
+    },
+    options?: Options<never, ThrowOnError>,
+  ) {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "teamID" },
+            { in: "query", key: "directory" },
+          ],
+        },
+      ],
+    )
+    return (options?.client ?? this.client).get<TeamTasksResponses, TeamTasksErrors, ThrowOnError>({
+      url: "/team/{teamID}/tasks",
+      ...options,
+      ...params,
+    })
+  }
+
+  private _member?: Member
+  get member(): Member {
+    return (this._member ??= new Member({ client: this.client }))
+  }
+
+  private _task?: Task
+  get task(): Task {
+    return (this._task ??= new Task({ client: this.client }))
+  }
+
+  private _mail?: Mail
+  get mail(): Mail {
+    return (this._mail ??= new Mail({ client: this.client }))
   }
 }
 
@@ -3292,6 +3620,11 @@ export class OpencodeClient extends HeyApiClient {
   private _permission?: Permission
   get permission(): Permission {
     return (this._permission ??= new Permission({ client: this.client }))
+  }
+
+  private _team?: Team
+  get team(): Team {
+    return (this._team ??= new Team({ client: this.client }))
   }
 
   private _question?: Question

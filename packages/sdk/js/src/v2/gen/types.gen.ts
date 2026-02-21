@@ -715,6 +715,71 @@ export type EventTodoUpdated = {
   }
 }
 
+export type Team = {
+  id: string
+  projectID: string
+  hubSessionID: string
+  name?: string
+  time: {
+    created: number
+    updated: number
+  }
+}
+
+export type EventTeamCreated = {
+  type: "team.created"
+  properties: {
+    info: Team
+  }
+}
+
+export type EventTeamUpdated = {
+  type: "team.updated"
+  properties: {
+    info: Team
+  }
+}
+
+export type TeamMember = {
+  teamID: string
+  sessionID: string
+  role: string
+  agent?: string
+  time: {
+    created: number
+    updated: number
+  }
+}
+
+export type EventTeamMemberUpdated = {
+  type: "team.member.updated"
+  properties: {
+    member: TeamMember
+  }
+}
+
+export type TeamTask = {
+  taskSessionID: string
+  teamID: string
+  status: string
+  priority: string
+  position: number
+  claimSessionID?: string
+  claimExpiresAt?: number
+  claimUpdatedAt?: number
+  time: {
+    created: number
+    updated: number
+  }
+}
+
+export type EventTeamTaskUpdated = {
+  type: "team.task.updated"
+  properties: {
+    task: TeamTask
+  }
+}
+
 export type EventTuiPromptAppend = {
   type: "tui.prompt.append"
   properties: {
@@ -810,6 +875,7 @@ export type Session = {
   projectID: string
   directory: string
   parentID?: string
+  teamID?: string
   summary?: {
     additions: number
     deletions: number
@@ -966,6 +1032,10 @@ export type Event =
   | EventSessionCompacted
   | EventFileWatcherUpdated
   | EventTodoUpdated
+  | EventTeamCreated
+  | EventTeamUpdated
+  | EventTeamMemberUpdated
+  | EventTeamTaskUpdated
   | EventTuiPromptAppend
   | EventTuiCommandExecute
   | EventTuiToastShow
@@ -2056,6 +2126,7 @@ export type GlobalSession = {
   projectID: string
   directory: string
   parentID?: string
+  teamID?: string
   summary?: {
     additions: number
     deletions: number
@@ -3015,6 +3086,7 @@ export type SessionListResponse = SessionListResponses[keyof SessionListResponse
 export type SessionCreateData = {
   body?: {
     parentID?: string
+    teamID?: string
     title?: string
     permission?: PermissionRuleset
   }
@@ -3950,6 +4022,294 @@ export type PermissionRespondResponses = {
 }
 
 export type PermissionRespondResponse = PermissionRespondResponses[keyof PermissionRespondResponses]
+
+export type TeamCreateData = {
+  body?: {
+    hubSessionID: string
+    name?: string
+  }
+  path?: never
+  query?: {
+    directory?: string
+  }
+  url: "/team"
+}
+
+export type TeamCreateErrors = {
+  /**
+   * Bad request
+   */
+  400: BadRequestError
+  /**
+   * Not found
+   */
+  404: NotFoundError
+}
+
+export type TeamCreateError = TeamCreateErrors[keyof TeamCreateErrors]
+
+export type TeamCreateResponses = {
+  /**
+   * Team info
+   */
+  200: Team
+}
+
+export type TeamCreateResponse = TeamCreateResponses[keyof TeamCreateResponses]
+
+export type TeamGetData = {
+  body?: never
+  path: {
+    teamID: string
+  }
+  query?: {
+    directory?: string
+  }
+  url: "/team/{teamID}"
+}
+
+export type TeamGetErrors = {
+  /**
+   * Bad request
+   */
+  400: BadRequestError
+  /**
+   * Not found
+   */
+  404: NotFoundError
+}
+
+export type TeamGetError = TeamGetErrors[keyof TeamGetErrors]
+
+export type TeamGetResponses = {
+  /**
+   * Team info
+   */
+  200: Team
+}
+
+export type TeamGetResponse = TeamGetResponses[keyof TeamGetResponses]
+
+export type TeamMembersData = {
+  body?: never
+  path: {
+    teamID: string
+  }
+  query?: {
+    directory?: string
+  }
+  url: "/team/{teamID}/members"
+}
+
+export type TeamMembersErrors = {
+  /**
+   * Bad request
+   */
+  400: BadRequestError
+  /**
+   * Not found
+   */
+  404: NotFoundError
+}
+
+export type TeamMembersError = TeamMembersErrors[keyof TeamMembersErrors]
+
+export type TeamMembersResponses = {
+  /**
+   * Members
+   */
+  200: Array<TeamMember>
+}
+
+export type TeamMembersResponse = TeamMembersResponses[keyof TeamMembersResponses]
+
+export type TeamMemberAddData = {
+  body?: {
+    sessionID: string
+    role?: string
+    agent?: string
+  }
+  path: {
+    teamID: string
+  }
+  query?: {
+    directory?: string
+  }
+  url: "/team/{teamID}/members"
+}
+
+export type TeamMemberAddErrors = {
+  /**
+   * Bad request
+   */
+  400: BadRequestError
+  /**
+   * Not found
+   */
+  404: NotFoundError
+}
+
+export type TeamMemberAddError = TeamMemberAddErrors[keyof TeamMemberAddErrors]
+
+export type TeamMemberAddResponses = {
+  /**
+   * OK
+   */
+  200: boolean
+}
+
+export type TeamMemberAddResponse = TeamMemberAddResponses[keyof TeamMemberAddResponses]
+
+export type TeamTasksData = {
+  body?: never
+  path: {
+    teamID: string
+  }
+  query?: {
+    directory?: string
+  }
+  url: "/team/{teamID}/tasks"
+}
+
+export type TeamTasksErrors = {
+  /**
+   * Bad request
+   */
+  400: BadRequestError
+  /**
+   * Not found
+   */
+  404: NotFoundError
+}
+
+export type TeamTasksError = TeamTasksErrors[keyof TeamTasksErrors]
+
+export type TeamTasksResponses = {
+  /**
+   * Tasks
+   */
+  200: Array<TeamTask>
+}
+
+export type TeamTasksResponse = TeamTasksResponses[keyof TeamTasksResponses]
+
+export type TeamTaskCreateData = {
+  body?: {
+    content: string
+    priority?: string
+  }
+  path: {
+    teamID: string
+  }
+  query?: {
+    directory?: string
+  }
+  url: "/team/{teamID}/tasks"
+}
+
+export type TeamTaskCreateErrors = {
+  /**
+   * Bad request
+   */
+  400: BadRequestError
+  /**
+   * Not found
+   */
+  404: NotFoundError
+}
+
+export type TeamTaskCreateError = TeamTaskCreateErrors[keyof TeamTaskCreateErrors]
+
+export type TeamTaskCreateResponses = {
+  /**
+   * Task meta
+   */
+  200: {
+    task: TeamTask
+    session: Session
+  }
+}
+
+export type TeamTaskCreateResponse = TeamTaskCreateResponses[keyof TeamTaskCreateResponses]
+
+export type TeamTaskClaimData = {
+  body?: {
+    claimerSessionID: string
+    leaseMs?: number
+  }
+  path: {
+    taskSessionID: string
+  }
+  query?: {
+    directory?: string
+  }
+  url: "/team/task/{taskSessionID}/claim"
+}
+
+export type TeamTaskClaimErrors = {
+  /**
+   * Bad request
+   */
+  400: BadRequestError
+  /**
+   * Not found
+   */
+  404: NotFoundError
+}
+
+export type TeamTaskClaimError = TeamTaskClaimErrors[keyof TeamTaskClaimErrors]
+
+export type TeamTaskClaimResponses = {
+  /**
+   * Task meta
+   */
+  200: TeamTask
+}
+
+export type TeamTaskClaimResponse = TeamTaskClaimResponses[keyof TeamTaskClaimResponses]
+
+export type TeamMailSendData = {
+  body?: {
+    fromSessionID?: string
+    toSessionID?: string
+    content: string
+  }
+  path: {
+    teamID: string
+  }
+  query?: {
+    directory?: string
+  }
+  url: "/team/{teamID}/mail"
+}
+
+export type TeamMailSendErrors = {
+  /**
+   * Bad request
+   */
+  400: BadRequestError
+  /**
+   * Not found
+   */
+  404: NotFoundError
+}
+
+export type TeamMailSendError = TeamMailSendErrors[keyof TeamMailSendErrors]
+
+export type TeamMailSendResponses = {
+  /**
+   * Delivery results
+   */
+  200: {
+    mailMessageID: string
+    recipients: Array<{
+      sessionID: string
+      deliveredMessageID: string
+    }>
+  }
+}
+
+export type TeamMailSendResponse = TeamMailSendResponses[keyof TeamMailSendResponses]
 
 export type PermissionReplyData = {
   body?: {

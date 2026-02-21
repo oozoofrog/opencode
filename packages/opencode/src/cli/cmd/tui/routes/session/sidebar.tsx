@@ -1,5 +1,5 @@
 import { useSync } from "@tui/context/sync"
-import { createMemo, For, Show, Switch, Match } from "solid-js"
+import { createEffect, createMemo, createResource, For, Match, onCleanup, Show, Switch } from "solid-js"
 import { createStore } from "solid-js/store"
 import { useTheme } from "../../context/theme"
 import { Locale } from "@/util/locale"
@@ -11,6 +11,7 @@ import { useKeybind } from "../../context/keybind"
 import { useDirectory } from "../../context/directory"
 import { useKV } from "../../context/kv"
 import { TodoItem } from "../../component/todo-item"
+import { useSDK } from "@tui/context/sdk"
 
 export function Sidebar(props: { sessionID: string; overlay?: boolean }) {
   const sync = useSync()
@@ -24,7 +25,34 @@ export function Sidebar(props: { sessionID: string; overlay?: boolean }) {
     mcp: true,
     diff: true,
     todo: true,
+    team: true,
     lsp: true,
+  })
+
+  const sdk = useSDK()
+  const teamID = createMemo(() => session().teamID)
+  const [tasks, { refetch }] = createResource(teamID, async (id) => {
+    if (!id) return []
+    const res = await sdk.client.team.tasks({ teamID: id })
+    return res.data ?? []
+  })
+  const teamTasks = createMemo(() =>
+    (tasks() ?? [])
+      .map((meta) => ({
+        meta,
+        session: sync.session.get(meta.taskSessionID),
+      }))
+      .filter((x) => !!x.session),
+  )
+
+  createEffect(() => {
+    const id = teamID()
+    if (!id) return
+    const unsub = sdk.event.on("team.task.updated", (event) => {
+      if (event.properties.task.teamID !== id) return
+      refetch()
+    })
+    onCleanup(unsub)
   })
 
   // Sort MCP servers alphabetically for consistent display order
@@ -226,6 +254,39 @@ export function Sidebar(props: { sessionID: string; overlay?: boolean }) {
                 </box>
                 <Show when={todo().length <= 2 || expanded.todo}>
                   <For each={todo()}>{(todo) => <TodoItem status={todo.status} content={todo.content} />}</For>
+                </Show>
+              </box>
+            </Show>
+            <Show when={teamTasks().length > 0}>
+              <box>
+                <box
+                  flexDirection="row"
+                  gap={1}
+                  onMouseDown={() => teamTasks().length > 2 && setExpanded("team", !expanded.team)}
+                >
+                  <Show when={teamTasks().length > 2}>
+                    <text fg={theme.text}>{expanded.team ? "▼" : "▶"}</text>
+                  </Show>
+                  <text fg={theme.text}>
+                    <b>Team</b>
+                    <span style={{ fg: theme.textMuted }}> {teamID()}</span>
+                  </text>
+                </box>
+                <Show when={teamTasks().length <= 2 || expanded.team}>
+                  <For each={teamTasks()}>
+                    {(item) => (
+                      <box flexDirection="row" gap={1}>
+                        <text fg={theme.textMuted}>•</text>
+                        <text fg={theme.text} wrapMode="word">
+                          {item.session!.title}{" "}
+                          <span style={{ fg: theme.textMuted }}>
+                            ({item.meta.status}
+                            {item.meta.claimSessionID ? `, claimed` : ""})
+                          </span>
+                        </text>
+                      </box>
+                    )}
+                  </For>
                 </Show>
               </box>
             </Show>
